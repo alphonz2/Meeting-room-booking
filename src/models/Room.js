@@ -6,6 +6,7 @@ const roomSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      lowercase: true,
     },
     capacity: {
       type: Number,
@@ -16,6 +17,7 @@ const roomSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      lowercase: true,
     },
     isActive: {
       type: Boolean,
