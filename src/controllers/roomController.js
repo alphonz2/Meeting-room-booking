@@ -6,7 +6,11 @@ import catchAsync from "../utils/catchAsync.js";
 class RoomController {
   // POST /rooms
   createRoom = catchAsync(async (req, res) => {
-    const room = await Room.create(req.body);
+    const room = await Room.create({
+      ...req.body,
+      name: req.body.name?.toLowerCase(),
+      location: req.body.location?.toLowerCase(),
+    });
     res.status(201).json(room);
   });
 
@@ -25,12 +29,23 @@ class RoomController {
 
   // PATCH /rooms/:id
   updateRoom = catchAsync(async (req, res) => {
-    const room = await Room.findByIdAndUpdate(req.params.id, req.body, {
+    const updates = { ...req.body };
+    if (updates.name) updates.name = updates.name.toLowerCase();
+    if (updates.location) updates.location = updates.location.toLowerCase();
+
+    const room = await Room.findByIdAndUpdate(req.params.id, updates, {
       new: true,
       runValidators: true,
     });
     if (!room) throw new AppError("Room not found", 404);
     res.status(200).json(room);
+  });
+
+  // GET /rooms/location/:location
+  getRoomsByLocation = catchAsync(async (req, res) => {
+    const searchLocation = req.params.location.toLowerCase();
+    const rooms = await Room.find({ location: { $regex: searchLocation } });
+    res.status(200).json(rooms);
   });
 
   // DELETE /rooms/:id
